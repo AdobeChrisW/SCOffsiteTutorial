@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SC Offsite June FY26</title>
+<style>
+  :root{
+    --red:#FA0F00;
+    --ink:#1d1d1f;
+    --muted:#6e6e73;
+    --bg:#f5f5f7;
+    --code-bg:#1e1e1e;
+    --code-fg:#e6e6e6;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+  header{
+    text-align:center;
+    padding:32px 24px 16px;
+    border-bottom:1px solid #e0e0e3;
+    background:#fff;
+  }
+  header h1{
+    margin:0;
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:-.5px;
+  }
+  header h2{
+    margin:6px 0 0;
+    font-size:18px;
+    font-weight:500;
+    color:var(--red);
+  }
+  main{
+    flex:1;
+    width:100%;
+    max-width:920px;
+    margin:0 auto;
+    padding:36px 24px 120px;
+  }
+  .slide-title{
+    font-size:24px;
+    font-weight:700;
+    margin:0 0 6px;
+    text-align:center;
+    color:var(--ink);
+  }
+  .slide-subtitle{
+    font-size:17px;
+    font-weight:500;
+    margin:0 0 24px;
+    text-align:center;
+    color:var(--red);
+  }
+  .step{
+    margin:0 0 26px;
+    opacity:0;
+    transform:translateY(12px);
+    transition:opacity .45s ease,transform .45s ease;
+  }
+  .step.show{opacity:1;transform:none;}
+  .step.hidden{display:none;}
+
+  /* Code block with copy */
+  .codewrap{
+    position:relative;
+    background:var(--code-bg);
+    color:var(--code-fg);
+    border-radius:12px;
+    padding:20px 56px 20px 22px;
+    font-family:"SF Mono",Menlo,Monaco,Consolas,monospace;
+    font-size:15px;
+    line-height:1.55;
+    white-space:pre-wrap;
+    word-break:break-word;
+    box-shadow:0 4px 18px rgba(0,0,0,.12);
+  }
+  .copybtn{
+    position:absolute;
+    top:12px;
+    right:12px;
+    background:rgba(255,255,255,.12);
+    border:none;
+    color:#fff;
+    border-radius:7px;
+    padding:7px 10px;
+    font-size:12px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    transition:background .2s;
+  }
+  .copybtn:hover{background:rgba(255,255,255,.25);}
+  .copybtn.copied{background:var(--red);}
+
+  .note{
+    font-size:18px;
+    font-weight:600;
+    margin:0 0 12px;
+    text-align:center;
+  }
+  .warn{
+    font-size:20px;
+    font-weight:800;
+    letter-spacing:.5px;
+    margin:0 0 10px;
+    text-align:center;
+    color:var(--red);
+    text-transform:uppercase;
+  }
+  .dl{
+    display:inline-flex;
+    align-items:center;
+    gap:9px;
+    margin:8px auto 0;
+    padding:13px 22px;
+    background:var(--red);
+    color:#fff;
+    font-size:16px;
+    font-weight:600;
+    text-decoration:none;
+    border-radius:10px;
+    box-shadow:0 4px 16px rgba(250,15,0,.28);
+    transition:transform .15s ease,box-shadow .15s ease;
+  }
+  .step:has(.dl){text-align:center;}
+  .dl:hover{transform:translateY(-2px);box-shadow:0 7px 22px rgba(250,15,0,.38);}
+  .dl.ghost{
+    background:#fff;
+    color:var(--red);
+    border:1.5px solid var(--red);
+    box-shadow:0 3px 12px rgba(0,0,0,.08);
+  }
+  .dl.ghost:hover{box-shadow:0 6px 18px rgba(250,15,0,.22);}
+  .step img{
+    display:block;
+    max-width:100%;
+    height:auto;
+    margin:0 auto;
+    border-radius:12px;
+    box-shadow:0 6px 24px rgba(0,0,0,.15);
+    border:1px solid #e0e0e3;
+  }
+
+  footer{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    padding:12px;
+    background:rgba(255,255,255,.9);
+    backdrop-filter:blur(8px);
+    border-top:1px solid #e0e0e3;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .hint{display:flex;align-items:center;gap:7px;}
+  kbd{
+    background:#fff;
+    border:1px solid #c7c7cc;
+    border-bottom-width:2px;
+    border-radius:6px;
+    padding:2px 8px;
+    font-family:inherit;
+    font-size:12px;
+    color:var(--ink);
+  }
+  .progress{font-variant-numeric:tabular-nums;}
+</style>
+</head>
+<body>
+<header>
+  <h1>SC Offsite June FY26</h1>
+  <h2>Claude AI Training</h2>
+</header>
+
+<main id="stage"></main>
+
+<footer>
+  <span class="hint"><kbd>↓</kbd> Next</span>
+  <span class="hint"><kbd>↑</kbd> Back</span>
+  <span class="progress" id="progress"></span>
+</footer>
+
+<script>
+/* Each entry is one reveal step.
+   newSlide:true  -> clears the page and (optionally) sets a slide title. */
+const IMG = "images/";
+const steps = [
+  // ---------- Slide 1: Headcount demo ----------
+  { newSlide:true, title:"", code:"Can you tell me the total number of employees at JLR" },
+  { img:"total number of employees response.png" },
+  { code:"Can you tell me the total number of employees at JLR? Explain to me how you will get and present this data. Never assume, if unclear, ask me " },
+  { img:"employee plan1.png" },
+  { img:"employee plan2.png" },
+  { img:"answers to plan.png" },
+  { img:"results after plan.png" },
+
+  // ---------- Slide 2: Lets Create a Skill ----------
+  { newSlide:true, title:"Lets Create a Skill", code:"can you create a skill for this so it could work for any company name i provide, never assume, if unclear always ask." },
+  { img:"save skill.png", note:"Press Save Skill" },
+  { note:"To test now press /" },
+  { note:"Do you see your new sklill listed", img:"skill creator.png" },
+  { note:"if so, select it and then name a different company name", img:"company-headcount BT.png" },
+
+  // ---------- Slide 3: Financial Information skill ----------
+  { newSlide:true, title:"Financial Information skill", code:"Can you create a new skill that will get a company's latest financial information and provide me a short summary on it. Can you explain what you plan to do, and do not proceed until I have approved. Never assume, if something is unclear, please ask" },
+
+  // ---------- Slide 4: Create an agent ----------
+  { newSlide:true, title:"Now let's create an agent", subtitle:"in Claude Code" },
+  { note:"Example client RFP content", download:"My Clients.zip", downloadLabel:"Download My Clients.zip" },
+  { note:"Select Code", img:"code.png" },
+  { note:"Select the my clients folder", img:"downloads.png" },
+  { note:"Select plan mode", img:"plan mode.png" },
+  { warn:"DO NOT USE THIS", codeNoCopy:"I have a folder structure that has multiple clients separated into folders. Can you create an agent that I can ask for the latest updates for an client, which would then review all the content in the relevant folder. If some are similarly named, then provide a detailed summary of the key differences.  In addition to this, when I ask for an update, can you also generate a news report in that client's folder with the top 5 latest news stories about them" },
+  { note:"Thats what was in my head, but lets ask Claude to make it better before asking it to create a new agent" },
+  { note:"We want to write it like this", code:`I have a project folder containing multiple client folders. Each client has its own folder containing documents, RFPs, PDFs, notes, reports, and other files.
+
+Please create a Claude Code agent called client-update-agent.
+
+The agent should let me ask questions such as:
+
+“Give me the latest update for Jaguar Land Rover”
+“Compare the latest files for Jet2”
+“Generate a client update report for Adobe”
+
+The agent should:
+
+1. Identify the correct client folder based on the client name I provide.
+2. If there are multiple similarly named client folders, ask me to confirm which one to use.
+3. Review all relevant files in that client folder.
+4. Identify the most recent files based on filename, metadata, and document content.
+5. If there are similarly named documents, compare them and summarise the key differences.
+6. Produce a clear client update summary including:
+    * Latest documents reviewed
+    * Key changes
+    * Important risks or opportunities
+    * Differences between similar documents
+    * Recommended next actions
+7. Search the web for the latest public news about the client.
+8. Select the top 5 most relevant and recent news stories.
+9. Create a dated html report inside the client folder, for example:
+
+client-update-YYYY-MM-DD.html
+
+The report should include:
+
+* Executive summary
+* Documents reviewed
+* Key document updates
+* Comparison of similar documents
+* Top 5 latest news stories with links and dates
+* Risks, opportunities and recommended next actions
+
+Please first inspect the folder structure, then propose a short implementation plan before creating or modifying files.
+
+After the plan is approved, implement the agent using a clear folder structure, reusable instructions, and documentation so I can run it again for any client.
+
+I don't have much time today, so please, if you can, create this as quickly as possible` },
+
+  // ---------- Slide 5: Confirm options & run ----------
+  { newSlide:true, title:"", note:"It's then going to ask you to confirm a couple of options", imgs:["step1.png","step2.png"] },
+  { notes:["it should then show the following", 'Select "Accept and Auto Mode"'], img:"step4.png" },
+  { notes:["When Its finished! try it out","Type the following in"], code:"Give me the latest update for Jaguar Land Rover", noteAfter:"If all goes well in a couple of minutes, you should see this when completed", img:"step7.png", link:"client-update-2026-06-11.html", linkLabel:"View example report — client-update-2026-06-11.html" }
+];
+
+const stage = document.getElementById("stage");
+const progressEl = document.getElementById("progress");
+let cursor = -1;            // index of last revealed step
+const nodes = [];          // rendered DOM nodes, parallel to steps
+
+function escapeHtml(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function buildStep(step){
+  const wrap = document.createElement("div");
+  wrap.className = "step";
+
+  const addNotes = (val) => {
+    if(!val) return;
+    (Array.isArray(val) ? val : [val]).forEach(t => {
+      const n = document.createElement("p");
+      n.className = "note";
+      n.textContent = t;
+      wrap.appendChild(n);
+    });
+  };
+  const addImg = (name) => {
+    const im = document.createElement("img");
+    im.src = IMG + name;
+    im.alt = name;
+    wrap.appendChild(im);
+  };
+
+  addNotes(step.note);
+  addNotes(step.notes);
+  if(step.warn){
+    const w = document.createElement("p");
+    w.className = "warn";
+    w.textContent = step.warn;
+    wrap.appendChild(w);
+  }
+  if(step.codeNoCopy){
+    const cw = document.createElement("div");
+    cw.className = "codewrap";
+    cw.textContent = step.codeNoCopy;
+    wrap.appendChild(cw);
+  }
+  if(step.code){
+    const cw = document.createElement("div");
+    cw.className = "codewrap";
+    const txt = document.createTextNode(step.code);
+    cw.appendChild(txt);
+    const btn = document.createElement("button");
+    btn.className = "copybtn";
+    btn.innerHTML = copyIcon() + "<span>Copy</span>";
+    btn.addEventListener("click", () => {
+      navigator.clipboard.writeText(step.code).then(()=>{
+        btn.classList.add("copied");
+        btn.querySelector("span").textContent = "Copied!";
+        setTimeout(()=>{
+          btn.classList.remove("copied");
+          btn.querySelector("span").textContent = "Copy";
+        },1400);
+      });
+    });
+    cw.appendChild(btn);
+    wrap.appendChild(cw);
+  }
+  addNotes(step.noteAfter);
+  if(step.img) addImg(step.img);
+  if(step.imgs) step.imgs.forEach(addImg);
+  if(step.link){
+    const a = document.createElement("a");
+    a.className = "dl ghost";
+    a.href = encodeURI(step.link);
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.innerHTML = linkIcon() + "<span>" + escapeHtml(step.linkLabel || step.link) + "</span>";
+    a.addEventListener("click", (e)=> e.stopPropagation());
+    wrap.appendChild(a);
+  }
+  if(step.download){
+    const a = document.createElement("a");
+    a.className = "dl";
+    a.href = encodeURI(step.download);
+    a.setAttribute("download", step.download);
+    a.innerHTML = downloadIcon() + "<span>" + escapeHtml(step.downloadLabel || step.download) + "</span>";
+    // don't let the global click-to-advance swallow the download click
+    a.addEventListener("click", (e)=> e.stopPropagation());
+    wrap.appendChild(a);
+  }
+  return wrap;
+}
+
+function copyIcon(){
+  return '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+}
+
+function downloadIcon(){
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+}
+
+function linkIcon(){
+  return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>';
+}
+
+function renderSlideTitle(step){
+  if(step.title && step.title.length){
+    const h = document.createElement("h3");
+    h.className = "slide-title";
+    h.textContent = step.title;
+    stage.appendChild(h);
+  }
+  if(step.subtitle && step.subtitle.length){
+    const s = document.createElement("p");
+    s.className = "slide-subtitle";
+    s.textContent = step.subtitle;
+    stage.appendChild(s);
+  }
+}
+
+function next(){
+  if(cursor >= steps.length - 1) return;
+  cursor++;
+  const step = steps[cursor];
+
+  if(step.newSlide){
+    stage.innerHTML = "";          // clear the page
+    renderSlideTitle(step);
+  }
+  const node = buildStep(step);
+  nodes[cursor] = node;
+  stage.appendChild(node);
+  // trigger reveal animation
+  requestAnimationFrame(()=> requestAnimationFrame(()=> node.classList.add("show")));
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+  updateProgress();
+}
+
+function prev(){
+  if(cursor < 0) return;
+  const step = steps[cursor];
+  if(step.newSlide){
+    // rebuild the previous slide fully revealed
+    cursor--;
+    rebuildToCursor();
+  } else {
+    if(nodes[cursor]) nodes[cursor].remove();
+    nodes[cursor] = null;
+    cursor--;
+  }
+  updateProgress();
+}
+
+function rebuildToCursor(){
+  stage.innerHTML = "";
+  // find start of current slide
+  let start = 0;
+  for(let i = cursor; i >= 0; i--){
+    if(steps[i].newSlide){ start = i; break; }
+  }
+  if(cursor >= 0 && steps[start].newSlide){
+    renderSlideTitle(steps[start]);
+  }
+  for(let i = start; i <= cursor; i++){
+    const node = buildStep(steps[i]);
+    node.classList.add("show");
+    nodes[i] = node;
+    stage.appendChild(node);
+  }
+}
+
+function updateProgress(){
+  progressEl.textContent = (cursor+1) + " / " + steps.length;
+}
+
+document.addEventListener("keydown",(e)=>{
+  if(e.key === "ArrowDown" || e.key === "PageDown" || e.key === " "){
+    e.preventDefault(); next();
+  } else if(e.key === "ArrowUp" || e.key === "PageUp"){
+    e.preventDefault(); prev();
+  }
+});
+
+// Click anywhere to advance (ignore clicks on the copy button)
+document.addEventListener("click",(e)=>{
+  if(e.target.closest(".copybtn")) return;
+  next();
+});
+
+// start on first step
+next();
+</script>
+</body>
+</html>
